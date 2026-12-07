@@ -2,77 +2,127 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Calculator</title>
 <link rel="stylesheet" href="style.css">
-<h1> Calculator </h1>
 </head>
- <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Background picture</title>
-
-<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&text=0123456789" rel="stylesheet">
-
-<style>
-  body, button, input {
-    font-family: "Press Start 2P", Arial, sans-serif;
-  }
-</style>
-  <style>
-  body{
-        background-color:rgb(74, 74, 162);
-    margin: 0;
-    min-height: 100vh;
-    background-image: url("");
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
-    background-attachment: fixed;
-      font-size:xx-large;
-      body {
-  margin: 0;
-  padding: 16px;
-  box-sizing: border-box;
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;      /* stack items from top to bottom */
-  align-items: center;         /* keep them centered left to right */
-  justify-content: flex-start; /* start at the top instead of the middle */
-  background: #4b4ba3;
-  font-family: "Rubik", "Trebuchet MS", system-ui, sans-serif;
-}
-}
-  
-</style>
-</style>
+<h1>Calculator</h1>
 <body>
-<div class="calc">
-  <div class="top">
-    <div class="brand">HI-FI<small>DESK CALCULATOR</small></div>
-    <div class="solar"><i></i><i></i><i></i><i></i></div>
+  <div class="calculator">
+
+    <div class="screen">
+      <div id="history"></div>
+      <div id="display">0</div>
+    </div>
+
+    <div class="buttons">
+      <button class="clear" onclick="clearAll()">AC</button>
+      <button class="func" onclick="deleteLast()">⌫</button>
+      <button class="func" onclick="add('%')">%</button>
+      <button class="operator" onclick="add('/')">÷</button>
+
+      <button onclick="add('7')">7</button>
+      <button onclick="add('8')">8</button>
+      <button onclick="add('9')">9</button>
+      <button class="operator" onclick="add('*')">×</button>
+
+      <button onclick="add('4')">4</button>
+      <button onclick="add('5')">5</button>
+      <button onclick="add('6')">6</button>
+      <button class="operator" onclick="add('-')">−</button>
+
+      <button onclick="add('1')">1</button>
+      <button onclick="add('2')">2</button>
+      <button onclick="add('3')">3</button>
+      <button class="operator" onclick="add('+')">+</button>
+
+      <button class="zero" onclick="add('0')">0</button>
+      <button onclick="add('.')">.</button>
+      <button class="equals" onclick="calculate()">=</button>
+    </div>
+
   </div>
-  <div class="bezel"><div class="lcd"><span class="mem" id="mem">M</span><div class="expr" id="expr"></div><div class="out" id="out">0</div></div></div>
-  <div class="tape" id="tape"></div>
-  <div class="keys" id="keys">
-    <button class="fn" data-a="mc">MC</button>
-    <button class="fn" data-a="mr">MR</button>
-    <button class="fn" data-a="mplus">M+</button>
-    <button class="fn" data-a="tape">Tape</button>
-    <button class="fn" data-a="clear">AC</button>
-    <button class="fn" data-a="sign">±</button>
-    <button class="fn" data-a="percent">%</button>
-    <button class="op" data-op="÷">÷</button>
-    <button data-n="7">7</button><button data-n="8">8</button><button data-n="9">9</button>
-    <button class="op" data-op="×">×</button>
-    <button data-n="4">4</button><button data-n="5">5</button><button data-n="6">6</button>
-    <button class="op" data-op="−">−</button>
-    <button data-n="1">1</button><button data-n="2">2</button><button data-n="3">3</button>
-    <button class="op" data-op="+">+</button>
-    <button class="zero" data-n="0">0</button>
-    <button data-a="dot">.</button>
-    <button class="eq" data-a="eq">=</button>
-  </div>
-</div>
-<script src="script.js"></script>
+
+  <script>
+    var exp = "";          // what the user typed (uses * and / for maths)
+    var justDone = false;  // true right after pressing =
+    var displayEl = document.getElementById("display");
+    var historyEl = document.getElementById("history");
+
+    function show() {
+      var text = exp === "" ? "0" : exp;
+      displayEl.textContent = text.replace(/\*/g, "×").replace(/\//g, "÷").replace(/-/g, "−");
+      // make long numbers smaller so they fit
+      displayEl.style.fontSize = text.length > 14 ? "26px" : text.length > 9 ? "36px" : "48px";
+    }
+
+    function add(value) {
+      var isOperator = "+-*/%".indexOf(value) !== -1;
+
+      if (justDone && !isOperator) { exp = ""; }   // typing a number starts fresh
+      justDone = false;
+
+      if (isOperator) {
+        if (exp === "" && value !== "-") return;       // can't start with an operator
+        if (/[+\-*/]$/.test(exp) && value !== "%") {   // replace the last operator
+          exp = exp.slice(0, -1);
+        }
+      }
+
+      if (value === ".") {
+        var lastNumber = exp.split(/[+\-*/%]/).pop();
+        if (lastNumber.indexOf(".") !== -1) return;     // only one dot per number
+        if (lastNumber === "") value = "0.";
+      }
+
+      exp += value;
+      show();
+    }
+
+    function clearAll() {
+      exp = "";
+      historyEl.textContent = "";
+      justDone = false;
+      show();
+    }
+
+    function deleteLast() {
+      if (justDone) { clearAll(); return; }
+      exp = exp.slice(0, -1);
+      show();
+    }
+
+    function calculate() {
+      if (exp === "") return;
+      try {
+        var result = eval(exp.replace(/%/g, "/100"));
+        if (!isFinite(result)) {
+          displayEl.textContent = "Can't divide by 0";
+          displayEl.style.fontSize = "24px";
+          exp = "";
+          return;
+        }
+        historyEl.textContent = displayEl.textContent + " =";
+        exp = String(parseFloat(result.toPrecision(12)));
+        justDone = true;
+        show();
+      } catch (error) {
+        displayEl.textContent = "Error";
+        exp = "";
+      }
+    }
+
+    // keyboard support
+    document.addEventListener("keydown", function (e) {
+      var k = e.key;
+      if (k >= "0" && k <= "9") add(k);
+      else if ("+-*/.%".indexOf(k) !== -1) add(k);
+      else if (k === "Enter" || k === "=") { e.preventDefault(); calculate(); }
+      else if (k === "Backspace") deleteLast();
+      else if (k === "Escape") clearAll();
+    });
+
+    show();
+  </script>
 </body>
 </html>
